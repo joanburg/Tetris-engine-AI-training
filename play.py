@@ -1,21 +1,21 @@
 import numpy as np
 
 from game.engine import TetrisEngine
-from agents.random_agent import RandomAgent
+from agents.heuristic_agent import HeuristicAgent
 
 
 def main():
     engine = TetrisEngine()
-    agent = RandomAgent(seed=123)
+    agent = HeuristicAgent()
 
     scores = []
     lines = []
     pieces = []
 
-    for episode in range(100):
+    for episode in range(5):
         engine.reset(seed=episode)
 
-        while not engine.game_over and engine.pieces_placed < 10000:
+        while not engine.game_over and engine.pieces_placed < 1000:
             action = agent.choose_action(engine)
             engine.step(*action)
 
@@ -23,6 +23,15 @@ def main():
         lines.append(engine.lines_cleared)
         pieces.append(engine.pieces_placed)
 
+        print(
+            f"Episode {episode + 1}: "
+            f"Score={engine.score}, "
+            f"Lines={engine.lines_cleared}, "
+            f"Pieces={engine.pieces_placed}, "
+            f"Game over={engine.game_over}"
+        )
+
+    print("\n--- FINAL RESULTS ---")
     print("Episodes:", len(scores))
     print("Average score:", np.mean(scores))
     print("Maximum score:", np.max(scores))

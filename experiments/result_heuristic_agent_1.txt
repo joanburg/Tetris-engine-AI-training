@@ -1,0 +1,14 @@
+Episode 1: Score=41700, Lines=391, Pieces=1000, Game over=False
+Episode 2: Score=44200, Lines=397, Pieces=1000, Game over=False
+Episode 3: Score=43100, Lines=395, Pieces=1000, Game over=False
+Episode 4: Score=43600, Lines=395, Pieces=1000, Game over=False
+Episode 5: Score=42700, Lines=390, Pieces=1000, Game over=False
+
+--- FINAL RESULTS ---
+Episodes: 5
+Average score: 43060.0
+Maximum score: 44200
+Average lines cleared: 393.6
+Average pieces placed: 1000.0
+Maximum pieces placed: 1000
+Score standard deviation: 845.2218643646175
