@@ -1,6 +1,12 @@
 from game.board import Board
 from game.pieces import PieceType, PieceBag, get_rotations
+from dataclasses import dataclass
 
+@dataclass
+class PlacementResult:
+    board: Board
+    lines_cleared: int
+    landing_row: int
 
 LINE_SCORES = {
     0: 0,
@@ -80,9 +86,50 @@ class TetrisEngine:
     
 
     def _check_game_over(self) -> bool:
-        for shape in get_rotations(self._current_piece):
+       return not self.get_legal_actions()
+
+    def get_legal_actions(self) -> list[tuple[int, int]]:
+        legal_actions = []
+        rotations = get_rotations(self._current_piece)
+    
+        for rotation_index, shape in enumerate(rotations):
             for col in range(self._board.cols - shape.shape[1] + 1):
                 if self._board.can_place(shape, 0, col):
-                    return False
+                    legal_actions.append((rotation_index, col))
     
-        return True
+        return legal_actions
+
+    def simulate_action(self, rotation: int, col: int) -> PlacementResult:
+       if self._game_over:
+           raise RuntimeError("Game is over")
+   
+       rotations = get_rotations(self._current_piece)
+   
+       if not 0 <= rotation < len(rotations):
+           raise ValueError("Invalid rotation index")
+   
+       shape = rotations[rotation]
+       land_row = self._board.get_drop_row(shape, col)
+   
+       if land_row is None:
+           raise ValueError("Invalid placement")
+   
+       simulated_board = self._board.copy()
+       simulated_board.place(shape, land_row, col, value=self._current_piece.value)
+   
+       lines_cleared = simulated_board.clear_lines()
+   
+       return PlacementResult(
+           board=simulated_board,
+           lines_cleared=lines_cleared,
+           landing_row=land_row
+       )
+
+    def get_afterstates(self) -> dict[tuple[int, int], PlacementResult]:
+        if self._game_over:
+            return {}
+    
+        return {
+        (rotation, col): self.simulate_action(rotation, col)
+            for rotation, col in self.get_legal_actions()
+        }
