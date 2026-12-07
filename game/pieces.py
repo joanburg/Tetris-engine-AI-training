@@ -47,13 +47,18 @@ def get_rotations(piece: PieceType) -> tuple[np.ndarray, ...]:
 class PieceBag:
 
     def __init__(self, seed: int | None = None):
-        pass
+        self._rng = random.Random(seed)
+        self._refill()
 
     def _refill(self) -> None:
-        pass
+        self._pieces = list(PieceType)
+        self._rng.shuffle(self._pieces)
 
     def next_piece(self) -> PieceType:
-        pass
+        if not self._pieces:
+            self._refill()
+        return self._pieces.pop()
 
     def reset(self, seed: int | None = None) -> None:
-        pass
+        self._rng.seed(seed)
+        self._refill()
