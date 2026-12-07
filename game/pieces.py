@@ -1,6 +1,6 @@
 from enum import Enum
 import numpy as np
-
+import random
 
 class PieceType(Enum):
     I = 1
@@ -43,3 +43,17 @@ PIECE_ROTATIONS = {piece: generate_rotations(shape) for piece, shape in BASE_SHA
 
 def get_rotations(piece: PieceType) -> tuple[np.ndarray, ...]:
     return PIECE_ROTATIONS[piece]
+
+class PieceBag:
+
+    def __init__(self, seed: int | None = None):
+        pass
+
+    def _refill(self) -> None:
+        pass
+
+    def next_piece(self) -> PieceType:
+        pass
+
+    def reset(self, seed: int | None = None) -> None:
+        pass
