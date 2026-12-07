@@ -14,19 +14,23 @@ class Board:
     def reset(self)  -> None:
         self._grid.fill(0)
 
-def is_empty(self) -> bool:
-    return not np.any(self._grid)
+    def is_empty(self) -> bool:
+        return not np.any(self._grid)
+    
+    def copy(self) -> "Board":
+        other_board = Board(*self._grid.shape)
+        other_board._grid[:] = self._grid
+        return other_board
+    
+    def __str__(self) -> str:
+        result = []
+        for row in self._grid:
+            string = ""
+            for cell in row:
+                if cell == 0:
+                    string += "."
+                else:
+                    string += "#"
+            result.append(string)
 
-def copy(self) -> "Board":
-    other_board = Board(*self._grid.shape)
-    other_board._grid[:] = self._grid
-    return other_board
-
-def __str__(self) -> str:
-     for row in self._grid:
-        for cell in row:
-            if cell == 0:
-                print(".", end="")
-            else:
-                print("#", end="")
-        print()
+        return "\n".join(result)
