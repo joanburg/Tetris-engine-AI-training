@@ -12,3 +12,21 @@ weights = torch.tensor(
 )
 
 target = torch.tensor(-4.0)
+
+optimizer = torch.optim.SGD([weights], lr=0.005)
+
+optimizer.zero_grad()
+
+prediction = torch.dot(features, weights)
+loss = (prediction - target) ** 2
+
+loss.backward()
+optimizer.step()
+
+print("Updated weights:", weights)
+
+new_prediction = torch.dot(features, weights)
+new_loss = (new_prediction - target) ** 2
+
+print("New prediction:", new_prediction.item())
+print("New loss:", new_loss.item())

@@ -1,12 +1,19 @@
 import numpy as np
-
+import torch
 from game.engine import TetrisEngine
 from agents.heuristic_agent import HeuristicAgent
+from models.networks import AfterstateNetwork
+from agents.neural_agent import NeuralAgent
+from agents.random_agent import RandomAgent
 
 
 def main():
     engine = TetrisEngine()
-    agent = HeuristicAgent()
+
+    torch.manual_seed(42)
+
+    model = AfterstateNetwork()
+    agent = NeuralAgent(model)
 
     scores = []
     lines = []

@@ -1,5 +1,6 @@
 import numpy as np
 from game.board import Board
+from game.engine import PlacementResult
 
 def get_column_heights(board: Board) -> np.ndarray:
     occupied = board._grid != 0
@@ -34,4 +35,11 @@ def extract_features(board: Board) -> np.ndarray:
         aggregate_height,
         holes,
         bumpiness
+    ], dtype=np.float32)
+
+
+def extract_afterstate_features(result: PlacementResult) -> np.ndarray:
+    return np.array([
+        *extract_features(result.board),
+        result.lines_cleared
     ], dtype=np.float32)
