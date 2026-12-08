@@ -1,0 +1,50 @@
+100 MODEL
+
+(.venv) PS C:\Users\Usuario\Desktop\TRABAJO - ESTUDIOS\CÓDIGO\PROYECTOS PROPIOS (revisa github)\python\TETRIS AI> python -m play
+Episode 1: Score=0, Lines=0, Pieces=18, Game over=True
+Episode 2: Score=4000, Lines=37, Pieces=125, Game over=True
+Episode 3: Score=200, Lines=2, Pieces=37, Game over=True
+Episode 4: Score=1000, Lines=10, Pieces=58, Game over=True
+Episode 5: Score=800, Lines=8, Pieces=53, Game over=True
+
+--- FINAL RESULTS ---
+Episodes: 5
+Average score: 1200.0
+Maximum score: 4000
+Average lines cleared: 11.4
+Average pieces placed: 58.2
+Maximum pieces placed: 125
+Score standard deviation: 1447.7568856683085
+
+150 MODEL
+
+Episode 1: Score=49600, Lines=399, Pieces=1000, Game over=False
+Episode 2: Score=49200, Lines=398, Pieces=1000, Game over=False
+Episode 3: Score=47600, Lines=398, Pieces=1000, Game over=False
+Episode 4: Score=47900, Lines=397, Pieces=1000, Game over=False
+Episode 5: Score=16600, Lines=140, Pieces=390, Game over=True
+
+--- FINAL RESULTS ---
+Episodes: 5
+Average score: 42180.0
+Maximum score: 49600
+Average lines cleared: 346.4
+Average pieces placed: 878.0
+Maximum pieces placed: 1000
+Score standard deviation: 12812.244143786833
+
+200 MODEL
+Episode 1: Score=4200, Lines=32, Pieces=123, Game over=True
+Episode 2: Score=2600, Lines=22, Pieces=96, Game over=True
+Episode 3: Score=400, Lines=4, Pieces=52, Game over=True
+Episode 4: Score=1900, Lines=15, Pieces=79, Game over=True
+Episode 5: Score=900, Lines=8, Pieces=63, Game over=True
+
+--- FINAL RESULTS ---
+Episodes: 5
+Average score: 2000.0
+Maximum score: 4200
+Average lines cleared: 16.2
+Average pieces placed: 82.6
+Maximum pieces placed: 123
+Score standard deviation: 1340.1492454200763

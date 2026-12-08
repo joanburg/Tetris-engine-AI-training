@@ -36,7 +36,9 @@ def main():
     total_steps = 0
     optimization_steps = 0
 
-    for episode in range(30):
+    Path("checkpoints").mkdir(exist_ok=True)
+
+    for episode in range(200):
 
         engine.reset(seed=1000 + episode)
         losses = []
@@ -82,6 +84,12 @@ def main():
         )
 
         epsilon = max(epsilon_min, epsilon * epsilon_decay)
+
+        if (episode + 1) in (30, 100, 150, 200):
+            torch.save(
+                online_model.state_dict(),
+                f"checkpoints/trained_v2_ep{episode + 1}.pth"
+            )
 
     Path("checkpoints").mkdir(exist_ok=True)
 

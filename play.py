@@ -14,7 +14,7 @@ def main():
     
     model.load_state_dict(
         torch.load(
-            "checkpoints/trained_v1.pth",
+            "checkpoints/trained_v2_ep200.pth",
             weights_only=True,
             map_location="cpu"
         )
