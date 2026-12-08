@@ -13,6 +13,8 @@ def main():
     torch.manual_seed(42)
 
     model = AfterstateNetwork()
+    model.eval()
+    
     agent = NeuralAgent(model)
 
     scores = []
