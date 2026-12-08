@@ -1,6 +1,7 @@
 from pathlib import Path
 import numpy as np
 import torch
+import argparse
 
 from game.engine import TetrisEngine
 from models.networks import AfterstateNetwork
@@ -9,14 +10,72 @@ from training.replay_buffer import ReplayBuffer
 from evaluation.benchmark import evaluate_agent
 from training.trainer import collect_transition, optimize_batch
 
+EXPERIMENTS = {
+    "original": {
+        "double_dqn": False,
+        "huber_loss": False,
+        "max_grad_norm": None
+    },
+    "double": {
+        "double_dqn": True,
+        "huber_loss": False,
+        "max_grad_norm": None
+    },
+    "huber": {
+        "double_dqn": False,
+        "huber_loss": True,
+        "max_grad_norm": None
+    },
+    "clipping": {
+        "double_dqn": False,
+        "huber_loss": False,
+        "max_grad_norm": 1.0
+    },
+    "combined": {
+        "double_dqn": True,
+        "huber_loss": True,
+        "max_grad_norm": 1.0
+    }
+}
 
 def main():
 
-    evaluation_interval = 1
+    parser = argparse.ArgumentParser()
 
-    best_result = (-float("inf"), -float("inf"))
+    parser.add_argument(
+        "--experiment",
+        choices=list(EXPERIMENTS.keys()),
+        default="original"
+    )
     
-    best_checkpoint = Path("checkpoints/test_best.pth")
+    parser.add_argument("--episodes", type=int, default=200)
+    parser.add_argument("--eval-interval", type=int, default=10)
+    
+    args = parser.parse_args()
+
+    if args.episodes < 1:
+        parser.error("--episodes must be positive")
+
+    if args.eval_interval < 1:
+        parser.error("--eval-interval must be positive")
+    
+    config = EXPERIMENTS[args.experiment]
+    
+    print("Experiment:", args.experiment)
+    print("Configuration:", config)
+
+    evaluation_interval = args.eval_interval
+
+    prefix = f"v3_{args.experiment}_{args.episodes}ep"
+
+    best_checkpoint = Path(
+        f"checkpoints/{prefix}_best.pth"
+    )
+    
+    final_checkpoint = Path(
+        f"checkpoints/{prefix}_final.pth"
+    )
+    
     best_checkpoint.parent.mkdir(parents=True, exist_ok=True)
 
     torch.manual_seed(42)
@@ -47,7 +106,34 @@ def main():
     
     evaluation_agent = NeuralAgent(online_model, seed=789)
 
-    for episode in range(3):
+    online_model.eval()
+
+    data = evaluate_agent(
+        evaluation_agent,
+        seeds=range(5),
+        max_pieces=1000,
+        verbose=False
+    )
+    
+    online_model.train()
+    
+    best_result = (
+        data["average_lines"],
+        data["average_score"]
+    )
+    
+    torch.save(
+        online_model.state_dict(),
+        best_checkpoint
+    )
+
+    print(
+    f"[INITIAL EVALUATION] "
+    f"Avg. lines={best_result[0]:.2f}, "
+    f"Avg. score={best_result[1]:.2f}"
+    )
+    
+    for episode in range(args.episodes):
 
         engine.reset(seed=1000 + episode)
         losses = []
@@ -66,11 +152,12 @@ def main():
                 batch = replay_buffer.sample(64)
 
                 loss = optimize_batch(
-                    batch,
-                    online_model,
-                    target_model,
-                    optimizer
-                )
+                            batch,
+                            online_model,
+                            target_model,
+                            optimizer,
+                            **config
+                            )
 
                 losses.append(loss)
                 optimization_steps += 1
@@ -94,7 +181,7 @@ def main():
 
         epsilon = max(epsilon_min, epsilon * epsilon_decay)
 
-        if (episode + 1) % evaluation_interval == 0:
+        if ((episode + 1) % evaluation_interval == 0 or episode + 1 == args.episodes):
         
             online_model.eval()
         
@@ -129,8 +216,11 @@ def main():
                 print("[CHECKPOINT] New best model saved!")
             else:
                 print("[CHECKPOINT] Previous best retained.")
-        
-            Path("checkpoints").mkdir(exist_ok=True)
+
+    torch.save(
+    online_model.state_dict(),
+    final_checkpoint
+    )
 
 
 if __name__ == "__main__":

@@ -46,9 +46,19 @@ def collect_transition(engine: TetrisEngine, action: tuple[int, int]) -> Transit
         terminated=terminated
     )
 
-def optimize_batch(batch: list[Transition], online_model: AfterstateNetwork, target_model: AfterstateNetwork, optimizer: torch.optim.Optimizer, gamma: float = 0.99, double_dqn: bool = False) -> float:
+def optimize_batch(
+    batch: list[Transition],
+    online_model: AfterstateNetwork,
+    target_model: AfterstateNetwork,
+    optimizer: torch.optim.Optimizer,
+    gamma: float = 0.99,
+    double_dqn: bool = False,
+    huber_loss: bool = False,
+    max_grad_norm: float | None = None
+) -> float:
+    
     features = torch.from_numpy(np.stack([t.features for t in batch]))
-    predictions = online_model(features).squeeze(-1)
+    predictions = online_model(features)
 
     if double_dqn:
         targets = torch.tensor(
@@ -61,11 +71,19 @@ def optimize_batch(batch: list[Transition], online_model: AfterstateNetwork, tar
             dtype=torch.float32,
         )
 
-    loss_fn = nn.MSELoss()
-    loss = loss_fn(predictions, targets)
+    if huber_loss:
+        loss_fn = nn.HuberLoss(delta=1.0)
+    else:
+        loss_fn = nn.MSELoss()
 
+    loss = loss_fn(predictions, targets)
     optimizer.zero_grad()
     loss.backward()
+    if max_grad_norm is not None:
+       nn.utils.clip_grad_norm_(
+           online_model.parameters(),
+           max_norm=1.0
+       )
     optimizer.step()
 
     return loss.item()
