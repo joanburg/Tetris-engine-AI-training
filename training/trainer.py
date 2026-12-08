@@ -46,10 +46,20 @@ def collect_transition(engine: TetrisEngine, action: tuple[int, int]) -> Transit
         terminated=terminated
     )
 
-def optimize_batch(batch: list[Transition], online_model: AfterstateNetwork, target_model: AfterstateNetwork, optimizer: torch.optim.Optimizer, gamma: float = 0.99) -> float:
+def optimize_batch(batch: list[Transition], online_model: AfterstateNetwork, target_model: AfterstateNetwork, optimizer: torch.optim.Optimizer, gamma: float = 0.99, double_dqn: bool = False) -> float:
     features = torch.from_numpy(np.stack([t.features for t in batch]))
-    predictions = online_model(features) 
-    targets = torch.tensor([calculate_target(t, target_model, gamma) for t in batch], dtype=torch.float32)
+    predictions = online_model(features).squeeze(-1)
+
+    if double_dqn:
+        targets = torch.tensor(
+            [calculate_double_target(t, online_model, target_model, gamma) for t in batch],
+            dtype=torch.float32,
+        )
+    else:
+        targets = torch.tensor(
+            [calculate_target(t, target_model, gamma) for t in batch],
+            dtype=torch.float32,
+        )
 
     loss_fn = nn.MSELoss()
     loss = loss_fn(predictions, targets)
@@ -59,3 +69,19 @@ def optimize_batch(batch: list[Transition], online_model: AfterstateNetwork, tar
     optimizer.step()
 
     return loss.item()
+
+
+def calculate_double_target(transition: Transition, online_model: AfterstateNetwork, target_model: AfterstateNetwork, gamma: float = 0.99) -> float:
+    if transition.terminated:
+        return transition.reward
+
+    next_features = torch.from_numpy(transition.next_features)
+
+    with torch.no_grad():
+        online_preds = online_model(next_features)
+        best_idx = torch.argmax(online_preds)
+
+        target_preds = target_model(next_features)
+        target_val = target_preds[best_idx].item()
+
+    return transition.reward + gamma * target_val
