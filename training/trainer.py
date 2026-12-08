@@ -6,7 +6,7 @@ from game.engine import TetrisEngine
 from environment.features import extract_afterstate_features
 from training.replay_buffer import Transition
 from models.networks import AfterstateNetwork
-
+from environment.features import ActionCandidates, get_action_candidates
 
 def calculate_target(transition: Transition, target_model: AfterstateNetwork, gamma: float = 0.99) -> float:
 
@@ -103,3 +103,25 @@ def calculate_double_target(transition: Transition, online_model: AfterstateNetw
         target_val = target_preds[best_idx].item()
 
     return transition.reward + gamma * target_val
+
+def collect_transition_cached(
+    engine: TetrisEngine,
+    action: tuple[int, int],
+    candidates: ActionCandidates
+) -> tuple[Transition, ActionCandidates]:
+    action_idx = candidates.actions.index(action)
+    features = candidates.features[action_idx].copy()
+
+    reward = float(engine.step(*action))
+    terminated = engine.game_over
+
+    next_candidates = get_action_candidates(engine)
+
+    transition = Transition(
+        features=features,
+        reward=reward,
+        next_features=next_candidates.features,
+        terminated=terminated,
+    )
+
+    return transition, next_candidates

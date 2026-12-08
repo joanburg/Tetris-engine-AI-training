@@ -1,6 +1,15 @@
 import numpy as np
 from game.board import Board
 from game.engine import PlacementResult
+from dataclasses import dataclass
+from game.engine import TetrisEngine
+
+
+@dataclass(frozen=True)
+class ActionCandidates:
+    actions: tuple[tuple[int, int], ...]
+    features: np.ndarray
+
 
 def get_column_heights(board: Board) -> np.ndarray:
     occupied = board._grid != 0
@@ -43,3 +52,23 @@ def extract_afterstate_features(result: PlacementResult) -> np.ndarray:
         *extract_features(result.board),
         result.lines_cleared
     ], dtype=np.float32)
+
+def get_action_candidates(engine: TetrisEngine) -> ActionCandidates:
+    afterstates = engine.get_afterstates()
+
+    if not afterstates:
+        return ActionCandidates(
+            actions=(),
+            features=np.empty((0, 4), dtype=np.float32),
+        )
+
+    actions = tuple(afterstates.keys())
+    features = np.stack([
+        extract_afterstate_features(result)
+        for result in afterstates.values()
+    ])
+
+    return ActionCandidates(
+        actions=actions,
+        features=features,
+    )

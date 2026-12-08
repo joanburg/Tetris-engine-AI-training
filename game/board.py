@@ -66,13 +66,19 @@ class Board:
         region[mask] = value
 
     def get_drop_row(self, shape: np.ndarray, col: int) -> int | None:
-        if not self.can_place(shape, 0, col):
-            return None
-        row = 0
-        while self.can_place(shape, row + 1, col):
-            row += 1
-
-        return row
+            if not self.can_place(shape, 0, col):
+                return None
+    
+            drop_distance = self.rows - shape.shape[0]
+    
+            for piece_row, piece_col in np.argwhere(shape != 0):
+                cells_below = self._grid[piece_row + 1:, col + piece_col]
+                obstacles = np.flatnonzero(cells_below)
+    
+                if obstacles.size > 0:
+                    drop_distance = min(drop_distance, int(obstacles[0]))
+    
+            return drop_distance
 
     def clear_lines(self) -> int:
        full_lines = np.all(self._grid, axis=1)

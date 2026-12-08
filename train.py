@@ -3,6 +3,8 @@ import numpy as np
 import torch
 import argparse
 
+from environment.features import get_action_candidates
+from training.trainer import collect_transition_cached, optimize_batch
 from game.engine import TetrisEngine
 from models.networks import AfterstateNetwork
 from agents.neural_agent import NeuralAgent
@@ -134,17 +136,24 @@ def main():
     )
     
     for episode in range(args.episodes):
-
+    
         engine.reset(seed=1000 + episode)
         losses = []
-
+    
+        candidates = get_action_candidates(engine)
+    
         while not engine.game_over and engine.pieces_placed < 1000:
-
-            action = agent.choose_action(engine, epsilon)
-
-            transition = collect_transition(engine, action)
+    
+            action = agent.choose_action(
+                engine, epsilon, candidates=candidates
+            )
+    
+            transition, candidates = collect_transition_cached(
+                engine, action, candidates
+            )
+    
             replay_buffer.add(transition)
-
+    
             total_steps += 1
 
             if len(replay_buffer) >= 256 and total_steps % 4 == 0:

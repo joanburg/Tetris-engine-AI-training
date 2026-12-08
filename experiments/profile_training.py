@@ -6,6 +6,8 @@ from time import perf_counter
 
 import torch
 
+from environment.features import get_action_candidates
+from training.trainer import collect_transition_cached, optimize_batch
 from game.engine import TetrisEngine
 from models.networks import AfterstateNetwork
 from agents.neural_agent import NeuralAgent
@@ -57,16 +59,26 @@ def main():
         profiler.enable()
 
     start = perf_counter()
-
+    
+    candidates = get_action_candidates(engine)
+    
     for step in range(1, total_steps + 1):
-
+    
         if engine.game_over:
             seed += 1
             engine.reset(seed=seed)
-
-        action = agent.choose_action(engine, epsilon=0.05)
-
-        transition = collect_transition(engine, action)
+            candidates = get_action_candidates(engine)
+    
+        action = agent.choose_action(
+            engine,
+            epsilon=0.05,
+            candidates=candidates
+        )
+    
+        transition, candidates = collect_transition_cached(
+            engine, action, candidates
+        )
+    
         replay_buffer.add(transition)
 
         if len(replay_buffer) >= 256 and step % 4 == 0:
