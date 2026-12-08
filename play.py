@@ -10,13 +10,20 @@ from agents.random_agent import RandomAgent
 def main():
     engine = TetrisEngine()
 
-    torch.manual_seed(42)
-
     model = AfterstateNetwork()
+    
+    model.load_state_dict(
+        torch.load(
+            "checkpoints/trained_v1.pth",
+            weights_only=True,
+            map_location="cpu"
+        )
+    )
+    
     model.eval()
     
     agent = NeuralAgent(model)
-
+    
     scores = []
     lines = []
     pieces = []
