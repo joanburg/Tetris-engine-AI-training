@@ -6,10 +6,19 @@ from game.engine import TetrisEngine
 from models.networks import AfterstateNetwork
 from agents.neural_agent import NeuralAgent
 from training.replay_buffer import ReplayBuffer
+from evaluation.benchmark import evaluate_agent
 from training.trainer import collect_transition, optimize_batch
 
 
 def main():
+
+    evaluation_interval = 1
+
+    best_result = (-float("inf"), -float("inf"))
+    
+    best_checkpoint = Path("checkpoints/test_best.pth")
+    best_checkpoint.parent.mkdir(parents=True, exist_ok=True)
+
     torch.manual_seed(42)
 
     engine = TetrisEngine()
@@ -35,10 +44,10 @@ def main():
 
     total_steps = 0
     optimization_steps = 0
+    
+    evaluation_agent = NeuralAgent(online_model, seed=789)
 
-    Path("checkpoints").mkdir(exist_ok=True)
-
-    for episode in range(200):
+    for episode in range(3):
 
         engine.reset(seed=1000 + episode)
         losses = []
@@ -85,18 +94,43 @@ def main():
 
         epsilon = max(epsilon_min, epsilon * epsilon_decay)
 
-        if (episode + 1) in (30, 100, 150, 200):
-            torch.save(
-                online_model.state_dict(),
-                f"checkpoints/trained_v2_ep{episode + 1}.pth"
+        if (episode + 1) % evaluation_interval == 0:
+        
+            online_model.eval()
+        
+            data = evaluate_agent(
+                evaluation_agent,
+                seeds=range(5),
+                max_pieces=1000,
+                verbose=False
             )
-
-    Path("checkpoints").mkdir(exist_ok=True)
-
-    torch.save(
-        online_model.state_dict(),
-        "checkpoints/trained_v1.pth"
-    )
+        
+            online_model.train()
+        
+            current = (
+                data["average_lines"],
+                data["average_score"]
+            )
+        
+            print(
+                f"[EVALUATION] "
+                f"Avg. lines={current[0]:.2f}, "
+                f"Avg. score={current[1]:.2f}"
+            )
+        
+            if current > best_result:
+                best_result = current
+        
+                torch.save(
+                    online_model.state_dict(),
+                    best_checkpoint
+                )
+        
+                print("[CHECKPOINT] New best model saved!")
+            else:
+                print("[CHECKPOINT] Previous best retained.")
+        
+            Path("checkpoints").mkdir(exist_ok=True)
 
 
 if __name__ == "__main__":
