@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 import numpy as np
 
+from environment.rewards import calculate_reward
 from game.engine import TetrisEngine
 from environment.features import extract_afterstate_features
 from training.replay_buffer import Transition
@@ -104,12 +105,17 @@ def calculate_double_target(transition: Transition, online_model: AfterstateNetw
 def collect_transition_cached(
     engine: TetrisEngine,
     action: tuple[int, int],
-    candidates: ActionCandidates
+    candidates: ActionCandidates,
+    reward_mode: str = "lines"
 ) -> tuple[Transition, ActionCandidates]:
     action_idx = candidates.actions.index(action)
     features = candidates.features[action_idx].copy()
-
-    reward = float(engine.step(*action))
+    
+    score_before = engine.score
+    lines_cleared = engine.step(*action)
+    score_gained = engine.score - score_before
+    reward = calculate_reward(lines_cleared,score_gained,reward_mode)
+    
     terminated = engine.game_over
 
     next_candidates = get_action_candidates(engine)
