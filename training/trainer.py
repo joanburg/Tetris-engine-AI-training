@@ -60,16 +60,13 @@ def optimize_batch(
     features = torch.from_numpy(np.stack([t.features for t in batch]))
     predictions = online_model(features)
 
-    if double_dqn:
-        targets = torch.tensor(
-            [calculate_double_target(t, online_model, target_model, gamma) for t in batch],
-            dtype=torch.float32,
-        )
-    else:
-        targets = torch.tensor(
-            [calculate_target(t, target_model, gamma) for t in batch],
-            dtype=torch.float32,
-        )
+    targets = calculate_batch_targets(
+    batch,
+    online_model,
+    target_model,
+    gamma=gamma,
+    double_dqn=double_dqn
+    )
 
     if huber_loss:
         loss_fn = nn.HuberLoss(delta=1.0)
@@ -125,3 +122,51 @@ def collect_transition_cached(
     )
 
     return transition, next_candidates
+
+def calculate_batch_targets(
+    batch: list[Transition],
+    online_model: AfterstateNetwork,
+    target_model: AfterstateNetwork,
+    gamma: float = 0.99,
+    double_dqn: bool = False
+) -> torch.Tensor:
+    targets = torch.tensor(
+        [t.reward for t in batch],
+        dtype=torch.float32
+    )
+
+    non_terminal_indices = [
+        i for i, t in enumerate(batch)
+        if not t.terminated
+    ]
+    if not non_terminal_indices:
+        return targets
+
+    next_arrays = [
+        batch[i].next_features
+        for i in non_terminal_indices
+    ]
+    sizes = [arr.shape[0] for arr in next_arrays]
+    combined_next_features = torch.from_numpy(
+        np.concatenate(next_arrays, axis=0)
+    )
+
+    with torch.no_grad():
+        target_preds = target_model(combined_next_features)
+        target_groups = torch.split(target_preds, sizes)
+
+        if double_dqn:
+            online_preds = online_model(combined_next_features)
+            online_groups = torch.split(online_preds, sizes)
+            next_values = torch.stack([
+                target_group[torch.argmax(online_group)]
+                for online_group, target_group in zip(online_groups, target_groups)
+            ])
+        else:
+            next_values = torch.stack([
+                target_group.max()
+                for target_group in target_groups
+            ])
+
+    targets[non_terminal_indices] += gamma * next_values
+    return targets
