@@ -63,12 +63,41 @@ def get_action_candidates(engine: TetrisEngine) -> ActionCandidates:
         )
 
     actions = tuple(afterstates.keys())
-    features = np.stack([
-        extract_afterstate_features(result)
-        for result in afterstates.values()
-    ])
+    features = extract_batch_features(list(afterstates.values()))
 
     return ActionCandidates(
         actions=actions,
         features=features,
     )
+
+def extract_batch_features(
+    results: list[PlacementResult]
+) -> np.ndarray:
+    if not results:
+        return np.empty((0, 4), dtype=np.float32)
+
+    boards = np.stack([
+        result.board._grid
+        for result in results
+    ])
+    _, rows, _ = boards.shape
+
+    occupied = boards != 0
+    non_empty = np.any(occupied, axis=1)
+    first_occupied = np.argmax(occupied, axis=1)
+    heights = np.where(non_empty, rows - first_occupied, 0)
+
+    aggregate_heights = np.sum(heights, axis=1)
+
+    holes = aggregate_heights - np.count_nonzero(boards, axis=(1, 2))
+
+    bumpiness = np.sum(np.abs(np.diff(heights, axis=1)), axis=1)
+
+    lines_cleared = np.array([result.lines_cleared for result in results])
+
+    return np.column_stack((
+        aggregate_heights,
+        holes,
+        bumpiness,
+        lines_cleared
+    )).astype(np.float32)
