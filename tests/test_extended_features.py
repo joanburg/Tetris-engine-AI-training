@@ -31,7 +31,7 @@ def test_extended_features(feature_set):
     agent = NeuralAgent(
         model,
         seed=42,
-        feature_set="extended"
+        feature_set=feature_set
     )
 
     optimizer = torch.optim.Adam(
@@ -40,7 +40,7 @@ def test_extended_features(feature_set):
     )
 
     candidates = get_action_candidates(
-        engine, feature_set="extended"
+        engine, feature_set=feature_set
     )
 
     print("Initial candidates:", candidates.features.shape)
@@ -68,7 +68,7 @@ def test_extended_features(feature_set):
 
         assert transition.features.shape == (7,)
         assert transition.next_features.shape[1] == 7
-        assert candidates.feature_set == "extended"
+        assert candidates.feature_set == feature_set
 
         batch.append(transition)
 
