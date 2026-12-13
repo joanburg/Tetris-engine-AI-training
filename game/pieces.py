@@ -5,8 +5,8 @@ import numpy as np
 
 
 class PieceType(Enum):
-    I = 1
-    O = 2
+    I = 1  # noqa: E741
+    O = 2  # noqa: E741
     T = 3
     S = 4
     Z = 5
