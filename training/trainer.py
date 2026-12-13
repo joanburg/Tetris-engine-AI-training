@@ -22,12 +22,23 @@ def calculate_target(transition: Transition, target_model: AfterstateNetwork, ga
 
     return transition.reward + gamma * max_val
 
-def collect_transition(engine: TetrisEngine, action: tuple[int, int]) -> Transition:
+def collect_transition(
+    engine: TetrisEngine,
+    action: tuple[int, int],
+    reward_mode: str = "lines"
+) -> Transition:
 
     result = engine.simulate_action(*action)
     features = extract_afterstate_features(result)
 
-    reward = float(engine.step(*action))
+    score_before = engine.score
+    lines_cleared = engine.step(*action)
+    score_gained = engine.score - score_before
+
+    reward = calculate_reward(
+        lines_cleared, score_gained, reward_mode
+    )
+
     terminated = engine.game_over
 
     if terminated:
@@ -78,10 +89,10 @@ def optimize_batch(
     optimizer.zero_grad()
     loss.backward()
     if max_grad_norm is not None:
-       nn.utils.clip_grad_norm_(
+         nn.utils.clip_grad_norm_(
            online_model.parameters(),
-           max_norm=1.0
-       )
+           max_norm=max_grad_norm
+        )
     optimizer.step()
 
     return loss.item()

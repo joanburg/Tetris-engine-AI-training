@@ -10,7 +10,6 @@ from models.networks import AfterstateNetwork
 from agents.neural_agent import NeuralAgent
 from training.replay_buffer import ReplayBuffer
 from evaluation.benchmark import evaluate_agent
-from training.trainer import collect_transition, optimize_batch
 
 EXPERIMENTS = {
     "original": {
@@ -49,6 +48,12 @@ def main():
         choices=list(EXPERIMENTS.keys()),
         default="original"
     )
+
+    parser.add_argument(
+        "--reward",
+        choices=["lines", "score"],
+        default="lines"
+    )
     
     parser.add_argument("--episodes", type=int, default=200)
     parser.add_argument("--eval-interval", type=int, default=10)
@@ -65,10 +70,11 @@ def main():
     
     print("Experiment:", args.experiment)
     print("Configuration:", config)
+    print("Reward mode:", args.reward)
 
     evaluation_interval = args.eval_interval
 
-    prefix = f"v3_{args.experiment}_{args.episodes}ep"
+    prefix = f"v4_{args.experiment}_{args.reward}_{args.episodes}ep"
 
     best_checkpoint = Path(
         f"checkpoints/{prefix}_best.pth"
@@ -76,6 +82,10 @@ def main():
     
     final_checkpoint = Path(
         f"checkpoints/{prefix}_final.pth"
+    )
+
+    best_score_checkpoint = Path(
+    f"checkpoints/{prefix}_best_score.pth"
     )
     
     best_checkpoint.parent.mkdir(parents=True, exist_ok=True)
@@ -129,6 +139,16 @@ def main():
         best_checkpoint
     )
 
+    best_score_result = (
+    data["average_score"],
+    data["average_lines"]
+    )
+
+    torch.save(
+        online_model.state_dict(),
+        best_score_checkpoint
+    )
+
     print(
     f"[INITIAL EVALUATION] "
     f"Avg. lines={best_result[0]:.2f}, "
@@ -149,7 +169,10 @@ def main():
             )
     
             transition, candidates = collect_transition_cached(
-                engine, action, candidates
+                engine,
+                action,
+                candidates,
+                reward_mode=args.reward
             )
     
             replay_buffer.add(transition)
@@ -225,6 +248,22 @@ def main():
                 print("[CHECKPOINT] New best model saved!")
             else:
                 print("[CHECKPOINT] Previous best retained.")
+
+            current_score = (
+                data["average_score"],
+                data["average_lines"]
+            )
+
+            if current_score > best_score_result:
+                best_score_result = current_score
+            
+                torch.save(
+                    online_model.state_dict(),
+                    best_score_checkpoint
+                )
+
+                print("[CHECKPOINT] New best scoring model saved!")
+
 
     torch.save(
     online_model.state_dict(),
