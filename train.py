@@ -3,7 +3,7 @@ import numpy as np
 import torch
 import argparse
 
-from environment.features import get_action_candidates
+from environment.features import get_action_candidates, FEATURE_COUNTS
 from training.trainer import collect_transition_cached, optimize_batch
 from game.engine import TetrisEngine
 from models.networks import AfterstateNetwork
@@ -43,23 +43,10 @@ def main():
 
     parser = argparse.ArgumentParser()
 
-    parser.add_argument(
-        "--experiment",
-        choices=list(EXPERIMENTS.keys()),
-        default="original"
-    )
-
-    parser.add_argument(
-        "--reward",
-        choices=["lines", "score"],
-        default="lines"
-    )
-
-    parser.add_argument(
-        "--shaping",
-        action="store_true"
-    )
-    
+    parser.add_argument("--experiment", choices=list(EXPERIMENTS.keys()), default="original")
+    parser.add_argument("--reward", choices=["lines", "score"], default="lines")
+    parser.add_argument("--shaping", action="store_true")
+    parser.add_argument("--features", choices=list(FEATURE_COUNTS.keys()), default="basic")
     parser.add_argument("--episodes", type=int, default=200)
     parser.add_argument("--eval-interval", type=int, default=10)
     
@@ -77,15 +64,13 @@ def main():
     print("Configuration:", config)
     print("Reward mode:", args.reward)
     print("Reward shaping:", args.shaping)
+    print("Feature set:", args.features)
 
     evaluation_interval = args.eval_interval
 
     shaping_suffix = "_shaped" if args.shaping else ""
 
-    prefix = (
-        f"v4_{args.experiment}_{args.reward}"
-        f"{shaping_suffix}_{args.episodes}ep"
-    )
+    prefix = (f"v5_{args.experiment}_{args.reward}" f"{shaping_suffix}_{args.features}_{args.episodes}ep")
 
     best_checkpoint = Path(
         f"checkpoints/{prefix}_best.pth"
@@ -105,14 +90,16 @@ def main():
 
     engine = TetrisEngine()
 
-    online_model = AfterstateNetwork()
-    target_model = AfterstateNetwork()
+    input_dim = FEATURE_COUNTS[args.features]
+
+    online_model = AfterstateNetwork(input_dim=input_dim)
+    target_model = AfterstateNetwork(input_dim=input_dim)
 
     target_model.load_state_dict(online_model.state_dict())
     target_model.eval()
     target_model.requires_grad_(False)
 
-    agent = NeuralAgent(online_model, seed=123)
+    agent = NeuralAgent(online_model, seed=123, feature_set=args.features)
     replay_buffer = ReplayBuffer(capacity=10000, seed=456)
 
     optimizer = torch.optim.Adam(
@@ -129,7 +116,7 @@ def main():
 
     gamma = 0.99
     
-    evaluation_agent = NeuralAgent(online_model, seed=789)
+    evaluation_agent = NeuralAgent(online_model, seed=789, feature_set=args.features)
 
     online_model.eval()
 
@@ -173,7 +160,7 @@ def main():
         engine.reset(seed=1000 + episode)
         losses = []
     
-        candidates = get_action_candidates(engine)
+        candidates = get_action_candidates(engine, feature_set=args.features)
     
         while not engine.game_over and engine.pieces_placed < 1000:
     

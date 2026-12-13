@@ -8,6 +8,7 @@ from game.engine import TetrisEngine
 FEATURE_COUNTS = {
     "basic": 4,
     "extended": 7,
+    "extended_normalized": 7,
 }
 
 @dataclass(frozen=True)
@@ -97,7 +98,7 @@ def extract_batch_features(
         result.board._grid
         for result in results
     ])
-    _, rows, _ = boards.shape
+    _, rows, cols = boards.shape
 
     occupied = boards != 0
     non_empty = np.any(occupied, axis=1)
@@ -141,7 +142,7 @@ def extract_batch_features(
         axis=(1, 2)
     )
 
-    return np.column_stack((
+    features = np.column_stack((
         aggregate_heights,
         holes,
         bumpiness,
@@ -150,3 +151,18 @@ def extract_batch_features(
         well_depth,
         hole_depth
     )).astype(np.float32)
+    
+    if feature_set == "extended_normalized":
+        scales = np.array([
+            rows * cols,
+            rows * cols,
+            rows * max(cols - 1, 1),
+            4,
+            rows,
+            rows * cols,
+            max(1, cols * (rows**2 // 4))
+        ], dtype=np.float32)
+    
+        features = features / scales
+    
+    return features
