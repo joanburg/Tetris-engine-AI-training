@@ -257,6 +257,12 @@ Profile the training pipeline:
 ```bash
 python -m experiments.profiling.profile_training --profile
 ```
+## Further documentation
+
+- [Technical architecture](docs/architecture.md)
+- [Experiments and results](docs/experiments.md)
+- [Saved model checkpoints](checkpoints/README.md)
+- [Experiment directory guide](experiments/README.md)
 
 ## Limitations and future work
 
