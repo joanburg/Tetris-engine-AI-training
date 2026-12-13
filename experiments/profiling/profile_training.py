@@ -6,13 +6,12 @@ from time import perf_counter
 
 import torch
 
+from agents.loader import load_agent
 from environment.features import get_action_candidates
 from training.trainer import collect_transition_cached, optimize_batch
 from game.engine import TetrisEngine
-from models.networks import AfterstateNetwork
 from agents.neural_agent import NeuralAgent
 from training.replay_buffer import ReplayBuffer
-from training.trainer import collect_transition, optimize_batch
 
 
 def main():
@@ -22,14 +21,11 @@ def main():
 
     torch.manual_seed(42)
 
-    online_model = AfterstateNetwork()
-    online_model.load_state_dict(
-        torch.load(
-            "checkpoints/v3_huber_200ep_best.pth",
-            weights_only=True,
-            map_location="cpu"
-        )
-    )
+    loaded_agent = load_agent("huber")
+    assert isinstance(loaded_agent, NeuralAgent)
+
+    online_model = loaded_agent.model
+    online_model.train()
 
     target_model = deepcopy(online_model)
     target_model.eval()

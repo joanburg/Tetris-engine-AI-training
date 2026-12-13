@@ -49,6 +49,7 @@ def main():
     parser.add_argument("--features", choices=list(FEATURE_COUNTS.keys()), default="basic")
     parser.add_argument("--episodes", type=int, default=200)
     parser.add_argument("--eval-interval", type=int, default=10)
+    parser.add_argument("--output-dir", type=Path, default=Path("runs"), help="Directory for generated training checkpoints")
     
     args = parser.parse_args()
 
@@ -72,19 +73,40 @@ def main():
 
     prefix = (f"v5_{args.experiment}_{args.reward}" f"{shaping_suffix}_{args.features}_{args.episodes}ep")
 
-    best_checkpoint = Path(
-        f"checkpoints/{prefix}_best.pth"
-    )
+    output_dir = args.output_dir.resolve()
     
-    final_checkpoint = Path(
-        f"checkpoints/{prefix}_final.pth"
-    )
-
-    best_score_checkpoint = Path(
-    f"checkpoints/{prefix}_best_score.pth"
-    )
+    published_dir = (
+        Path(__file__).resolve().parent / "checkpoints"
+    ).resolve()
     
-    best_checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    if (
+        output_dir == published_dir
+        or published_dir in output_dir.parents
+    ):
+        parser.error(
+            "Training outputs cannot be saved inside checkpoints/."
+        )
+    
+    best_checkpoint = output_dir / f"{prefix}_best.pth"
+    final_checkpoint = output_dir / f"{prefix}_final.pth"
+    best_score_checkpoint = output_dir / f"{prefix}_best_score.pth"
+    
+    if any(
+        path.exists()
+        for path in (
+            best_checkpoint,
+            final_checkpoint,
+            best_score_checkpoint
+        )
+    ):
+        parser.error(
+            "Training checkpoints already exist. "
+            "Choose a different --output-dir."
+        )
+    
+    output_dir.mkdir(parents=True, exist_ok=True)
+    
+    print("Output directory:", output_dir)
 
     torch.manual_seed(42)
 

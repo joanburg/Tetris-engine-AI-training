@@ -10,7 +10,9 @@ from models.networks import AfterstateNetwork
 
 
 CHECKPOINT_DIR = (
-    Path(__file__).resolve().parents[1] / "checkpoints"
+    Path(__file__).resolve().parents[1]
+    / "checkpoints"
+    / "showcase"
 )
 
 CHECKPOINTS = {
