@@ -61,6 +61,7 @@ Full results are available in the
 
 Here are showcased 2 agents playing the game. One of them is the best performing model, trained with Huber loss configuration.
 The other agent was trained with more board features without normalising, and ended up a failed experiment.
+
 ![Huber agent playing Tetris](docs/media/huber_best.gif)
 
 ![Failed training agent playing Tetris](docs/media/raw_v5.gif)
