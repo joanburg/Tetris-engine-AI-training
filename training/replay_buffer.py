@@ -1,6 +1,6 @@
-from dataclasses import dataclass
-from collections import deque
 import random
+from collections import deque
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -14,11 +14,10 @@ class Transition:
 
 
 class ReplayBuffer:
-
     def __init__(self, capacity: int = 10000, seed: int | None = None):
         if capacity < 1:
             raise ValueError("Capacity can't be less than 1.")
-        
+
         self._buffer = deque(maxlen=capacity)
         self._rng = random.Random(seed)
 

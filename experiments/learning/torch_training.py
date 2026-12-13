@@ -1,22 +1,12 @@
 import torch
 
-features = torch.tensor([
-    [6,  1, 6, 0],
-    [8,  0, 3, 1],
-    [11, 1, 4, 0]
-], dtype=torch.float32)
-
-targets = torch.tensor([
-    -5.8,
-    -2.9,
-    -7.7
-], dtype=torch.float32)
-
-weights = torch.zeros(
-    4,
-    dtype=torch.float32,
-    requires_grad=True
+features = torch.tensor(
+    [[6, 1, 6, 0], [8, 0, 3, 1], [11, 1, 4, 0]], dtype=torch.float32
 )
+
+targets = torch.tensor([-5.8, -2.9, -7.7], dtype=torch.float32)
+
+weights = torch.zeros(4, dtype=torch.float32, requires_grad=True)
 
 optimizer = torch.optim.SGD([weights], lr=0.005)
 

@@ -3,7 +3,6 @@ from torch import nn
 
 
 class SimpleNetwork(nn.Module):
-
     def __init__(self):
         super().__init__()
 
@@ -19,18 +18,11 @@ class SimpleNetwork(nn.Module):
         return x.squeeze(-1)
 
 
+features = torch.tensor(
+    [[6, 1, 6, 0], [8, 0, 3, 1], [11, 1, 4, 0]], dtype=torch.float32
+)
 
-features = torch.tensor([
-    [6,  1, 6, 0],
-    [8,  0, 3, 1],
-    [11, 1, 4, 0]
-], dtype=torch.float32)
-
-targets = torch.tensor([
-    -5.8,
-    -2.9,
-    -7.7
-], dtype=torch.float32)
+targets = torch.tensor([-5.8, -2.9, -7.7], dtype=torch.float32)
 
 torch.manual_seed(42)
 

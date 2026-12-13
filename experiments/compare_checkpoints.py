@@ -1,7 +1,6 @@
 from agents.loader import load_agent
 from evaluation.benchmark import evaluate_agent
 
-
 BENCHMARK_AGENTS = {
     "V3 Original best": "original",
     "V3 Huber best": "huber",
@@ -42,10 +41,7 @@ def main():
         agent = load_agent(agent_name)
 
         results = evaluate_agent(
-            agent,
-            seeds=seeds,
-            max_pieces=max_pieces,
-            verbose=False
+            agent, seeds=seeds, max_pieces=max_pieces, verbose=False
         )
 
         print_results(name, results)

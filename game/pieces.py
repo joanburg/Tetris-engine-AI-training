@@ -1,6 +1,8 @@
-from enum import Enum
-import numpy as np
 import random
+from enum import Enum
+
+import numpy as np
+
 
 class PieceType(Enum):
     I = 1
@@ -19,7 +21,7 @@ BASE_SHAPES = {
     PieceType.S: np.array([[0, 1, 1], [1, 1, 0]], dtype=np.uint8),
     PieceType.Z: np.array([[1, 1, 0], [0, 1, 1]], dtype=np.uint8),
     PieceType.J: np.array([[1, 0, 0], [1, 1, 1]], dtype=np.uint8),
-    PieceType.L: np.array([[0, 0, 1], [1, 1, 1]], dtype=np.uint8)
+    PieceType.L: np.array([[0, 0, 1], [1, 1, 1]], dtype=np.uint8),
 }
 
 
@@ -38,14 +40,16 @@ def generate_rotations(shape: np.ndarray) -> tuple[np.ndarray, ...]:
     return tuple(rotations)
 
 
-PIECE_ROTATIONS = {piece: generate_rotations(shape) for piece, shape in BASE_SHAPES.items()}
+PIECE_ROTATIONS = {
+    piece: generate_rotations(shape) for piece, shape in BASE_SHAPES.items()
+}
 
 
 def get_rotations(piece: PieceType) -> tuple[np.ndarray, ...]:
     return PIECE_ROTATIONS[piece]
 
-class PieceBag:
 
+class PieceBag:
     def __init__(self, seed: int | None = None):
         self._rng = random.Random(seed)
         self._refill()

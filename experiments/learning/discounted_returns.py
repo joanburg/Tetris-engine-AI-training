@@ -8,6 +8,7 @@ def calculate_returns(rewards: list[float], gamma: float = 0.99) -> list[float]:
 
     return returns
 
+
 rewards = [0, 0, 1, 0, 2]
 
 returns = calculate_returns(rewards, gamma=0.9)

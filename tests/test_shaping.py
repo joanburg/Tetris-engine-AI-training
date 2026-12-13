@@ -1,9 +1,9 @@
-import random
 import math
+import random
 
-from game.engine import TetrisEngine
 from environment.features import get_action_candidates
 from environment.rewards import board_potential
+from game.engine import TetrisEngine
 from training.trainer import (
     collect_transition,
     collect_transition_cached,
@@ -26,9 +26,7 @@ def test_shaping():
 
         potential_before = board_potential(engine.board)
 
-        reference = collect_transition(
-            reference_engine, action, shaping=True
-        )
+        reference = collect_transition(reference_engine, action, shaping=True)
 
         transition, candidates = collect_transition_cached(
             engine, action, candidates, shaping=True
@@ -36,23 +34,15 @@ def test_shaping():
 
         base_reward = float(transition.features[-1])
 
-        potential_after = (
-            0.0 if engine.game_over
-            else board_potential(engine.board)
-        )
+        potential_after = 0.0 if engine.game_over else board_potential(engine.board)
 
         shaping_term = transition.reward - base_reward
 
         assert math.isclose(
-            shaping_term,
-            gamma * potential_after - potential_before,
-            abs_tol=1e-9
+            shaping_term, gamma * potential_after - potential_before, abs_tol=1e-9
         )
 
-        assert math.isclose(
-            reference.reward, transition.reward,
-            abs_tol=1e-9
-        )
+        assert math.isclose(reference.reward, transition.reward, abs_tol=1e-9)
 
         if abs(shaping_term) > 1e-9:
             nonzero_terms += 1

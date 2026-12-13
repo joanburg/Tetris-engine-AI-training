@@ -1,7 +1,25 @@
+# Virtual environments
 .venv/
+venv/
+
+# Python-generated files
 __pycache__/
+*.py[cod]
+
+# Development tools
 .pytest_cache/
-*.pyc
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Packaging artifacts
+build/
+dist/
+*.egg-info/
 
 # Generated training outputs
 runs/
+
+# Operating system files
+.DS_Store
+Thumbs.db

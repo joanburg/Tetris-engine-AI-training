@@ -1,37 +1,38 @@
-import torch
-import numpy as np
 import random
 
+import torch
+
+from environment.features import (
+    FEATURE_COUNTS,
+    ActionCandidates,
+    get_action_candidates,
+)
 from game.engine import TetrisEngine
 from models.networks import AfterstateNetwork
-from environment.features import extract_afterstate_features, FEATURE_COUNTS, ActionCandidates, get_action_candidates
 
 
 class NeuralAgent:
-
     def __init__(
-      self,
-       model: AfterstateNetwork,
-       seed: int | None = None,
-        feature_set: str = "basic"
+        self,
+        model: AfterstateNetwork,
+        seed: int | None = None,
+        feature_set: str = "basic",
     ):
-       if feature_set not in FEATURE_COUNTS:
-           raise ValueError(f"Unknown feature set: {feature_set}")
-    
-       if model.input_dim != FEATURE_COUNTS[feature_set]:
-          raise ValueError(
-              "Model input dimension does not match feature set."
-          )
-    
-       self.model = model
-       self.feature_set = feature_set
-       self._rng = random.Random(seed)
+        if feature_set not in FEATURE_COUNTS:
+            raise ValueError(f"Unknown feature set: {feature_set}")
+
+        if model.input_dim != FEATURE_COUNTS[feature_set]:
+            raise ValueError("Model input dimension does not match feature set.")
+
+        self.model = model
+        self.feature_set = feature_set
+        self._rng = random.Random(seed)
 
     def choose_action(
         self,
         engine: TetrisEngine,
         epsilon: float = 0.0,
-        candidates: ActionCandidates | None = None
+        candidates: ActionCandidates | None = None,
     ) -> tuple[int, int]:
 
         if not 0 <= epsilon <= 1:
@@ -54,11 +55,8 @@ class NeuralAgent:
             return self._rng.choice(actions)
 
         if candidates is None:
-            candidates = get_action_candidates(
-                engine,
-                feature_set=self.feature_set
-            )
-            
+            candidates = get_action_candidates(engine, feature_set=self.feature_set)
+
         if not candidates.actions:
             raise ValueError("No valid actions available.")
 

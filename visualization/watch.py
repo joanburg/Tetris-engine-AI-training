@@ -6,15 +6,12 @@ from agents.loader import AGENT_NAMES, load_agent
 from game.engine import TetrisEngine
 from visualization.renderer import TetrisRenderer
 
+
 def main():
 
     parser = argparse.ArgumentParser()
 
-    parser.add_argument(
-        "--agent",
-        choices=AGENT_NAMES,
-        default="huber"
-    )
+    parser.add_argument("--agent", choices=AGENT_NAMES, default="huber")
 
     parser.add_argument("--seed", type=int, default=42)
 
@@ -26,10 +23,7 @@ def main():
     pygame.init()
 
     try:
-        renderer = TetrisRenderer(
-            rows=engine.board.rows,
-            cols=engine.board.cols
-        )
+        renderer = TetrisRenderer(rows=engine.board.rows, cols=engine.board.cols)
 
         clock = pygame.time.Clock()
 
@@ -40,16 +34,13 @@ def main():
         elapsed_ms = 0
 
         while running:
-
             dt = clock.tick(60)
 
             for event in pygame.event.get():
-
                 if event.type == pygame.QUIT:
                     running = False
 
                 elif event.type == pygame.KEYDOWN:
-
                     if event.key == pygame.K_ESCAPE:
                         running = False
 
@@ -72,21 +63,16 @@ def main():
                 break
 
             if not paused and not engine.game_over:
-
                 elapsed_ms += dt
 
                 if elapsed_ms >= delay_ms:
-
                     action = agent.choose_action(engine)
                     engine.step(*action)
 
                     elapsed_ms = 0
 
             renderer.render(
-                engine,
-                agent_name=args.agent,
-                paused=paused,
-                delay_ms=delay_ms
+                engine, agent_name=args.agent, paused=paused, delay_ms=delay_ms
             )
 
     finally:

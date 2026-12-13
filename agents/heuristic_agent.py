@@ -1,25 +1,22 @@
 import numpy as np
 
-from game.engine import TetrisEngine, PlacementResult
 from environment.features import extract_features
+from game.engine import PlacementResult, TetrisEngine
 
 
 class HeuristicAgent:
-
     def __init__(
         self,
         line_weight: float = 2.0,
         height_weight: float = -0.5,
         hole_weight: float = -1.0,
-        bumpiness_weight: float = -0.3
+        bumpiness_weight: float = -0.3,
     ):
         self._line_weight = line_weight
 
-        self._weights = np.array([
-            height_weight,
-            hole_weight,
-            bumpiness_weight
-        ], dtype=np.float32)
+        self._weights = np.array(
+            [height_weight, hole_weight, bumpiness_weight], dtype=np.float32
+        )
 
     def evaluate(self, result: PlacementResult) -> float:
         features = extract_features(result.board)
@@ -33,5 +30,7 @@ class HeuristicAgent:
         afterstates = engine.get_afterstates()
         if not afterstates:
             raise ValueError("No valid afterstates available")
-        best_action = max(afterstates, key = lambda action: self.evaluate(afterstates[action]))
+        best_action = max(
+            afterstates, key=lambda action: self.evaluate(afterstates[action])
+        )
         return best_action

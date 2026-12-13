@@ -3,7 +3,6 @@ import pygame
 from game.engine import TetrisEngine
 from game.pieces import get_rotations
 
-
 CELL_SIZE = 28
 MARGIN = 20
 PANEL_WIDTH = 240
@@ -14,18 +13,17 @@ TEXT_COLOR = (241, 245, 249)
 
 PIECE_COLORS = {
     0: EMPTY_CELL,
-    1: (34, 211, 238),   # I
-    2: (250, 204, 21),   # O
-    3: (168, 85, 247),   # T
-    4: (34, 197, 94),    # S
-    5: (239, 68, 68),    # Z
-    6: (59, 130, 246),   # J
-    7: (249, 115, 22),   # L
+    1: (34, 211, 238),  # I
+    2: (250, 204, 21),  # O
+    3: (168, 85, 247),  # T
+    4: (34, 197, 94),  # S
+    5: (239, 68, 68),  # Z
+    6: (59, 130, 246),  # J
+    7: (249, 115, 22),  # L
 }
 
 
 class TetrisRenderer:
-
     def __init__(self, rows: int = 20, cols: int = 10):
         self.rows = rows
         self.cols = cols
@@ -35,9 +33,7 @@ class TetrisRenderer:
         width = self.panel_x + PANEL_WIDTH
         height = rows * CELL_SIZE + 2 * MARGIN
 
-        self.screen = pygame.display.set_mode(
-            (width, height)
-        )
+        self.screen = pygame.display.set_mode((width, height))
 
         pygame.display.set_caption("Tetris AI")
 
@@ -48,7 +44,6 @@ class TetrisRenderer:
 
         for row in range(self.rows):
             for col in range(self.cols):
-
                 value = int(engine.board._grid[row, col])
                 color = PIECE_COLORS[value]
 
@@ -56,7 +51,7 @@ class TetrisRenderer:
                     MARGIN + col * CELL_SIZE,
                     MARGIN + row * CELL_SIZE,
                     CELL_SIZE - 1,
-                    CELL_SIZE - 1
+                    CELL_SIZE - 1,
                 )
 
                 pygame.draw.rect(self.screen, color, rect)
@@ -65,9 +60,7 @@ class TetrisRenderer:
 
         font = self.title_font if title else self.font
 
-        surface = font.render(
-            text, True, TEXT_COLOR
-        )
+        surface = font.render(text, True, TEXT_COLOR)
 
         self.screen.blit(surface, (self.panel_x, y))
 
@@ -84,7 +77,6 @@ class TetrisRenderer:
 
         for row in range(shape.shape[0]):
             for col in range(shape.shape[1]):
-
                 if shape[row, col] == 0:
                     continue
 
@@ -92,17 +84,13 @@ class TetrisRenderer:
                     self.panel_x + col * preview_cell,
                     230 + row * preview_cell,
                     preview_cell - 1,
-                    preview_cell - 1
+                    preview_cell - 1,
                 )
 
                 pygame.draw.rect(self.screen, color, rect)
 
     def render(
-        self,
-        engine: TetrisEngine,
-        agent_name: str,
-        paused: bool,
-        delay_ms: int
+        self, engine: TetrisEngine, agent_name: str, paused: bool, delay_ms: int
     ):
         self.screen.fill(BACKGROUND)
 

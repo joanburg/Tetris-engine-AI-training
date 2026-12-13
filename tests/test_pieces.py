@@ -1,5 +1,7 @@
 import numpy as np
+
 from game.pieces import PieceType, get_rotations
+
 
 def test_rotation_counts():
     expected = {

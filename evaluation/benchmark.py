@@ -3,14 +3,16 @@ import numpy as np
 from game.engine import TetrisEngine
 
 
-def evaluate_agent(agent, seeds: range = range(5), max_pieces: int = 1000, verbose: bool = True) -> dict[str, float]:
+def evaluate_agent(
+    agent, seeds: range = range(5), max_pieces: int = 1000, verbose: bool = True
+) -> dict[str, float]:
     if len(seeds) == 0:
         raise ValueError("At least one seed is required.")
 
     if max_pieces < 1:
         raise ValueError("max_pieces must be positive.")
     engine = TetrisEngine()
-    
+
     scores = []
     lines = []
     pieces = []
@@ -39,13 +41,13 @@ def evaluate_agent(agent, seeds: range = range(5), max_pieces: int = 1000, verbo
             )
 
     return {
-    "episodes":  len(scores),
-    "average_score": np.mean(scores),
-    "average_lines": np.mean(lines),
-    "average_pieces": np.mean(pieces),
-    "maximum_score": np.max(scores),
-    "max_pieces": np.max(pieces),
-    "score_std": np.std(scores),
-    "median_score": np.median(scores),
-    "survival_rate": (len(seeds) - deaths) / len(seeds)
+        "episodes": len(scores),
+        "average_score": np.mean(scores),
+        "average_lines": np.mean(lines),
+        "average_pieces": np.mean(pieces),
+        "maximum_score": np.max(scores),
+        "max_pieces": np.max(pieces),
+        "score_std": np.std(scores),
+        "median_score": np.median(scores),
+        "survival_rate": (len(seeds) - deaths) / len(seeds),
     }

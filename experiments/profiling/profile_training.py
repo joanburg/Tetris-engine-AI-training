@@ -7,11 +7,11 @@ from time import perf_counter
 import torch
 
 from agents.loader import load_agent
-from environment.features import get_action_candidates
-from training.trainer import collect_transition_cached, optimize_batch
-from game.engine import TetrisEngine
 from agents.neural_agent import NeuralAgent
+from environment.features import get_action_candidates
+from game.engine import TetrisEngine
 from training.replay_buffer import ReplayBuffer
+from training.trainer import collect_transition_cached, optimize_batch
 
 
 def main():
@@ -38,10 +38,7 @@ def main():
 
     replay_buffer = ReplayBuffer(capacity=10000, seed=456)
 
-    optimizer = torch.optim.Adam(
-        online_model.parameters(),
-        lr=0.001
-    )
+    optimizer = torch.optim.Adam(online_model.parameters(), lr=0.001)
 
     seed = 1000
     engine = TetrisEngine(seed=seed)
@@ -55,37 +52,26 @@ def main():
         profiler.enable()
 
     start = perf_counter()
-    
+
     candidates = get_action_candidates(engine)
-    
+
     for step in range(1, total_steps + 1):
-    
         if engine.game_over:
             seed += 1
             engine.reset(seed=seed)
             candidates = get_action_candidates(engine)
-    
-        action = agent.choose_action(
-            engine,
-            epsilon=0.05,
-            candidates=candidates
-        )
-    
-        transition, candidates = collect_transition_cached(
-            engine, action, candidates
-        )
-    
+
+        action = agent.choose_action(engine, epsilon=0.05, candidates=candidates)
+
+        transition, candidates = collect_transition_cached(engine, action, candidates)
+
         replay_buffer.add(transition)
 
         if len(replay_buffer) >= 256 and step % 4 == 0:
             batch = replay_buffer.sample(64)
 
             optimize_batch(
-                batch,
-                online_model,
-                target_model,
-                optimizer,
-                huber_loss=True
+                batch, online_model, target_model, optimizer, huber_loss=True
             )
 
             updates += 1
@@ -101,9 +87,7 @@ def main():
     print(f"Steps per second: {total_steps / elapsed:.2f}")
 
     if args.profile:
-        pstats.Stats(profiler).strip_dirs().sort_stats(
-            "cumulative"
-        ).print_stats(30)
+        pstats.Stats(profiler).strip_dirs().sort_stats("cumulative").print_stats(30)
 
 
 if __name__ == "__main__":

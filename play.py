@@ -9,11 +9,7 @@ def main():
         description="Evaluate a Tetris agent without graphics."
     )
 
-    parser.add_argument(
-        "--agent",
-        choices=AGENT_NAMES,
-        default="huber"
-    )
+    parser.add_argument("--agent", choices=AGENT_NAMES, default="huber")
 
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--episodes", type=int, default=5)
@@ -30,20 +26,14 @@ def main():
 
     agent = load_agent(args.agent)
 
-    seeds = range(
-        args.seed,
-        args.seed + args.episodes
-    )
+    seeds = range(args.seed, args.seed + args.episodes)
 
     print(f"Agent: {args.agent}")
     print(f"Episodes: {args.episodes}")
     print(f"Maximum pieces: {args.max_pieces}")
 
     results = evaluate_agent(
-        agent,
-        seeds=seeds,
-        max_pieces=args.max_pieces,
-        verbose=not args.quiet
+        agent, seeds=seeds, max_pieces=args.max_pieces, verbose=not args.quiet
     )
 
     print("\n--- FINAL RESULTS ---")

@@ -1,6 +1,8 @@
-from game.board import Board
-from game.pieces import PieceType, PieceBag, get_rotations
 from dataclasses import dataclass
+
+from game.board import Board
+from game.pieces import PieceBag, PieceType, get_rotations
+
 
 @dataclass
 class PlacementResult:
@@ -8,28 +10,23 @@ class PlacementResult:
     lines_cleared: int
     landing_row: int
 
-LINE_SCORES = {
-    0: 0,
-    1: 100,
-    2: 300,
-    3: 500,
-    4: 800
-}
+
+LINE_SCORES = {0: 0, 1: 100, 2: 300, 3: 500, 4: 800}
 
 
 class TetrisEngine:
     @property
     def board(self) -> Board:
-       return self._board
+        return self._board
 
     @property
     def lines_cleared(self) -> int:
-       return self._lines_cleared
+        return self._lines_cleared
 
     @property
     def pieces_placed(self) -> int:
-       return self._pieces_placed
-    
+        return self._pieces_placed
+
     @property
     def score(self) -> int:
         return self._score
@@ -59,77 +56,74 @@ class TetrisEngine:
     def step(self, rotation: int, col: int) -> int:
         if self._game_over:
             raise RuntimeError("Game is over")
-    
+
         rotations = get_rotations(self._current_piece)
-    
+
         if not 0 <= rotation < len(rotations):
             raise ValueError("Invalid rotation index")
-    
+
         shape = rotations[rotation]
         land_row = self._board.get_drop_row(shape, col)
-    
+
         if land_row is None:
             raise ValueError("Invalid placement")
-        
+
         self._board.place(shape, land_row, col, value=self._current_piece.value)
 
         lines_cleared = self._board.clear_lines()
-    
+
         self._score += LINE_SCORES[lines_cleared]
         self._lines_cleared += lines_cleared
         self._pieces_placed += 1
-    
+
         self._current_piece = self._piece_bag.next_piece()
         self._game_over = self._check_game_over()
-    
+
         return lines_cleared
-    
 
     def _check_game_over(self) -> bool:
-       return not self.get_legal_actions()
+        return not self.get_legal_actions()
 
     def get_legal_actions(self) -> list[tuple[int, int]]:
         legal_actions = []
         rotations = get_rotations(self._current_piece)
-    
+
         for rotation_index, shape in enumerate(rotations):
             for col in range(self._board.cols - shape.shape[1] + 1):
                 if self._board.can_place(shape, 0, col):
                     legal_actions.append((rotation_index, col))
-    
+
         return legal_actions
 
     def simulate_action(self, rotation: int, col: int) -> PlacementResult:
-       if self._game_over:
-           raise RuntimeError("Game is over")
-   
-       rotations = get_rotations(self._current_piece)
-   
-       if not 0 <= rotation < len(rotations):
-           raise ValueError("Invalid rotation index")
-   
-       shape = rotations[rotation]
-       land_row = self._board.get_drop_row(shape, col)
-   
-       if land_row is None:
-           raise ValueError("Invalid placement")
-   
-       simulated_board = self._board.copy()
-       simulated_board.place(shape, land_row, col, value=self._current_piece.value)
-   
-       lines_cleared = simulated_board.clear_lines()
-   
-       return PlacementResult(
-           board=simulated_board,
-           lines_cleared=lines_cleared,
-           landing_row=land_row
-       )
+        if self._game_over:
+            raise RuntimeError("Game is over")
+
+        rotations = get_rotations(self._current_piece)
+
+        if not 0 <= rotation < len(rotations):
+            raise ValueError("Invalid rotation index")
+
+        shape = rotations[rotation]
+        land_row = self._board.get_drop_row(shape, col)
+
+        if land_row is None:
+            raise ValueError("Invalid placement")
+
+        simulated_board = self._board.copy()
+        simulated_board.place(shape, land_row, col, value=self._current_piece.value)
+
+        lines_cleared = simulated_board.clear_lines()
+
+        return PlacementResult(
+            board=simulated_board, lines_cleared=lines_cleared, landing_row=land_row
+        )
 
     def get_afterstates(self) -> dict[tuple[int, int], PlacementResult]:
         if self._game_over:
             return {}
-    
+
         return {
-        (rotation, col): self.simulate_action(rotation, col)
+            (rotation, col): self.simulate_action(rotation, col)
             for rotation, col in self.get_legal_actions()
         }

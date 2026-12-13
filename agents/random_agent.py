@@ -4,7 +4,6 @@ from game.engine import TetrisEngine
 
 
 class RandomAgent:
-
     def __init__(self, seed: int | None = None):
         self._rng = random.Random(seed)
 

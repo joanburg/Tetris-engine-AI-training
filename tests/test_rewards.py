@@ -1,7 +1,7 @@
+from environment.features import get_action_candidates
+from environment.rewards import calculate_reward
 from game.engine import TetrisEngine
 from game.pieces import PieceType
-from environment.rewards import calculate_reward
-from environment.features import get_action_candidates
 from training.trainer import (
     collect_transition,
     collect_transition_cached,
@@ -17,12 +17,12 @@ def test_rewards():
 
     # Find a reproducible game starting with an O piece.
     seed = next(
-        seed for seed in range(100)
+        seed
+        for seed in range(100)
         if TetrisEngine(seed=seed).current_piece == PieceType.O
     )
 
     for mode, expected in [("lines", 2.0), ("score", 3.0)]:
-
         for cached in [False, True]:
             engine = TetrisEngine(seed=seed)
 
@@ -35,13 +35,10 @@ def test_rewards():
                 candidates = get_action_candidates(engine)
 
                 transition, _ = collect_transition_cached(
-                    engine, action, candidates,
-                    reward_mode=mode
+                    engine, action, candidates, reward_mode=mode
                 )
             else:
-                transition = collect_transition(
-                    engine, action, reward_mode=mode
-                )
+                transition = collect_transition(engine, action, reward_mode=mode)
 
             assert engine.lines_cleared == 2
             assert engine.score == 300

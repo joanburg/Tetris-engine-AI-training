@@ -23,29 +23,21 @@ def test_drop_optimization():
     comparisons = 0
 
     for i in range(50):
-
         board.reset()
 
         if i > 0:
             start_row = rng.integers(0, board.rows)
 
             board._grid[start_row:] = rng.integers(
-                0, 2,
-                size=(board.rows - start_row, board.cols),
-                dtype=np.uint8
+                0, 2, size=(board.rows - start_row, board.cols), dtype=np.uint8
             )
 
         for piece in PieceType:
             for shape in get_rotations(piece):
                 for col in range(-1, board.cols + 1):
+                    expected = original_get_drop_row(board, shape, col)
 
-                    expected = original_get_drop_row(
-                        board, shape, col
-                    )
-
-                    actual = board.get_drop_row(
-                        shape, col
-                    )
+                    actual = board.get_drop_row(shape, col)
 
                     assert actual == expected, (
                         f"Board={i}, Piece={piece}, "

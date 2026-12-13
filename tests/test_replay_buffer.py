@@ -8,15 +8,10 @@ def test_replay_buffer():
 
     for i in range(4):
         transition = Transition(
-            features=np.array(
-                [10, 0, 4, i], dtype=np.float32
-            ),
+            features=np.array([10, 0, 4, i], dtype=np.float32),
             reward=float(i),
-            next_features=np.array([
-                [14, 0, 5, 0],
-                [14, 0, 3, 0]
-            ], dtype=np.float32),
-            terminated=False
+            next_features=np.array([[14, 0, 5, 0], [14, 0, 3, 0]], dtype=np.float32),
+            terminated=False,
         )
 
         buffer.add(transition)

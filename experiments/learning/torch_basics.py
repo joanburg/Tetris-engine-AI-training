@@ -1,7 +1,7 @@
 import torch
 
-from game.engine import TetrisEngine
 from environment.features import extract_features
+from game.engine import TetrisEngine
 
 engine = TetrisEngine(seed=42)
 
