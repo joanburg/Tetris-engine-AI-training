@@ -1,45 +1,17 @@
-import torch
-
-from environment.features import FEATURE_COUNTS
-from models.networks import AfterstateNetwork
-from agents.neural_agent import NeuralAgent
-from agents.heuristic_agent import HeuristicAgent
+from agents.loader import load_agent
 from evaluation.benchmark import evaluate_agent
 
 
-CHECKPOINTS = {
-    "V3 Original best": (
-        "v3_original_200ep_best.pth",
-        "basic"
-    ),
-    "V3 Huber best": (
-        "v3_huber_200ep_best.pth",
-        "basic"
-    ),
-    "V4 Lines best score": (
-        "v4_huber_lines_200ep_best_score.pth",
-        "basic"
-    ),
-    "V4 Lines final": (
-        "v4_huber_lines_200ep_final.pth",
-        "basic"
-    ),
-    "V4 Score best": (
-        "v4_huber_score_200ep_best.pth",
-        "basic"
-    ),
-    "V4 Shaped best": (
-        "v4_huber_lines_shaped_200ep_best.pth",
-        "basic"
-    ),
-    "V5 Extended best": (
-        "v5_huber_lines_extended_200ep_best.pth",
-        "extended"
-    ),
-    "V5 Normalized best": (
-        "v5_huber_lines_extended_normalized_200ep_best.pth",
-        "extended_normalized"
-    ),
+BENCHMARK_AGENTS = {
+    "V3 Original best": "original",
+    "V3 Huber best": "huber",
+    "V4 Lines best score": "v4-lines-score",
+    "V4 Lines final": "v4-lines-final",
+    "V4 Score best": "v4-score",
+    "V4 Shaped best": "v4-shaped",
+    "V5 Extended best": "v5-raw",
+    "V5 Normalized best": "v5-norm",
+    "Heuristic": "heuristic",
 }
 
 
@@ -66,27 +38,8 @@ def main():
     print(f"Episodes per agent: {len(seeds)}")
     print(f"Maximum pieces per episode: {max_pieces}")
 
-    for name, (filename, feature_set) in CHECKPOINTS.items():
-
-        model = AfterstateNetwork(
-            input_dim=FEATURE_COUNTS[feature_set]
-        )
-
-        model.load_state_dict(
-            torch.load(
-                f"checkpoints/{filename}",
-                weights_only=True,
-                map_location="cpu"
-            )
-        )
-
-        model.eval()
-
-        agent = NeuralAgent(
-            model,
-            seed=789,
-            feature_set=feature_set
-        )
+    for name, agent_name in BENCHMARK_AGENTS.items():
+        agent = load_agent(agent_name)
 
         results = evaluate_agent(
             agent,
@@ -96,15 +49,6 @@ def main():
         )
 
         print_results(name, results)
-
-    results = evaluate_agent(
-        HeuristicAgent(),
-        seeds=seeds,
-        max_pieces=max_pieces,
-        verbose=False
-    )
-
-    print_results("Heuristic", results)
 
 
 if __name__ == "__main__":

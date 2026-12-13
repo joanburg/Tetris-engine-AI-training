@@ -1,107 +1,10 @@
 import argparse
-from pathlib import Path
 
 import pygame
-import torch
 
+from agents.loader import AGENT_NAMES, load_agent
 from game.engine import TetrisEngine
-from environment.features import FEATURE_COUNTS
-from models.networks import AfterstateNetwork
-from agents.neural_agent import NeuralAgent
-from agents.heuristic_agent import HeuristicAgent
-from agents.random_agent import RandomAgent
 from visualization.renderer import TetrisRenderer
-
-
-CHECKPOINTS = {
-    "huber": (
-        "v3_huber_200ep_best.pth",
-        "basic"
-    ),
-    "original": (
-        "v3_original_200ep_best.pth",
-        "basic"
-    ),
-    "v4-lines-final": (
-        "v4_huber_lines_200ep_final.pth",
-        "basic"
-    ),
-    "v4-lines-best": (
-        "v4_huber_lines_200ep_best.pth",
-        "basic"
-    ),
-    "v4-lines-score": (
-        "v4_huber_lines_200ep_best_score.pth",
-        "basic"
-    ),
-    "v4-shaped": (
-        "v4_huber_lines_shaped_200ep_best.pth",
-        "basic"
-    ),
-    "v4-score": (
-        "v4_huber_score_200ep_best.pth",
-        "basic"
-    ),
-    "double": (
-        "v3_double_200ep_best.pth",
-        "basic"
-    ),
-    "double-final": (
-        "v3_double_200ep_final.pth",
-        "basic"
-    ),
-    "v5-norm": (
-        "v5_huber_lines_extended_normalized_200ep_best.pth",
-        "extended_normalized"
-    ),
-    "v5-raw": (
-        "v5_huber_lines_extended_200ep_best.pth",
-        "extended"
-    ),
-}
-
-
-def load_agent(name: str):
-
-    if name == "heuristic":
-        return HeuristicAgent()
-
-    if name == "random":
-        return RandomAgent()
-
-    filename, feature_set = CHECKPOINTS[name]
-
-    checkpoint_dir = (
-        Path(__file__).resolve().parents[1] / "checkpoints"
-    )
-
-    checkpoint_path = checkpoint_dir / filename
-
-    if not checkpoint_path.is_file():
-        raise FileNotFoundError(
-            f"Checkpoint not found: {checkpoint_path}"
-        )
-
-    model = AfterstateNetwork(
-        input_dim=FEATURE_COUNTS[feature_set]
-    )
-
-    model.load_state_dict(
-        torch.load(
-            checkpoint_path,
-            weights_only=True,
-            map_location="cpu"
-        )
-    )
-
-    model.eval()
-
-    return NeuralAgent(
-        model,
-        seed=789,
-        feature_set=feature_set
-    )
-
 
 def main():
 
@@ -109,7 +12,7 @@ def main():
 
     parser.add_argument(
         "--agent",
-        choices=["heuristic", "random", *CHECKPOINTS.keys()],
+        choices=AGENT_NAMES,
         default="huber"
     )
 
