@@ -10,7 +10,7 @@ from training.trainer import (
 )
 
 
-def main():
+def test_batch_targets():
     torch.manual_seed(42)
     rng = np.random.default_rng(42)
 
@@ -77,7 +77,3 @@ def main():
             assert not actual.requires_grad
 
     print("All batched target comparisons passed!")
-
-
-if __name__ == "__main__":
-    main()

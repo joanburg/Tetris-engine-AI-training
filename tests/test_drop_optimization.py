@@ -17,7 +17,7 @@ def original_get_drop_row(board, shape, col):
     return row
 
 
-def main():
+def test_drop_optimization():
     rng = np.random.default_rng(42)
     board = Board()
     comparisons = 0
@@ -56,7 +56,3 @@ def main():
                     comparisons += 1
 
     print(f"All {comparisons} comparisons passed!")
-
-
-if __name__ == "__main__":
-    main()

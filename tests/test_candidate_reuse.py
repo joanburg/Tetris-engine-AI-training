@@ -11,7 +11,7 @@ from training.trainer import (
 )
 
 
-def main():
+def test_candidate_reuse():
     torch.manual_seed(42)
 
     model = AfterstateNetwork()
@@ -75,7 +75,3 @@ def main():
         assert original_engine.current_piece == cached_engine.current_piece
 
     print("All 300 transition comparisons passed!")
-
-
-if __name__ == "__main__":
-    main()

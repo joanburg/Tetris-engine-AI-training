@@ -10,7 +10,7 @@ from training.trainer import (
 )
 
 
-def main():
+def test_shaping():
     engine = TetrisEngine(seed=42)
     reference_engine = TetrisEngine(seed=42)
     candidates = get_action_candidates(engine)
@@ -69,7 +69,3 @@ def main():
     print("Pieces placed:", engine.pieces_placed)
     print("Discounted shaping:", discounted_shaping)
     print("Reward shaping test passed!")
-
-
-if __name__ == "__main__":
-    main()

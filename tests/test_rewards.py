@@ -8,7 +8,7 @@ from training.trainer import (
 )
 
 
-def main():
+def test_rewards():
     scores = [0, 100, 300, 500, 800]
 
     for lines, score in enumerate(scores):
@@ -48,7 +48,3 @@ def main():
             assert transition.reward == expected
 
     print("All reward comparisons passed!")
-
-
-if __name__ == "__main__":
-    main()

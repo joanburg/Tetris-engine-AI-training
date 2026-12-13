@@ -1,5 +1,6 @@
 import torch
 import math
+import pytest
 
 from game.engine import TetrisEngine
 from environment.features import get_action_candidates
@@ -11,7 +12,11 @@ from training.trainer import (
 )
 
 
-def main():
+@pytest.mark.parametrize(
+    "feature_set",
+    ["extended", "extended_normalized"]
+)
+def test_extended_features(feature_set):
     torch.manual_seed(42)
 
     engine = TetrisEngine(seed=42)
@@ -85,7 +90,3 @@ def main():
 
     print("Optimization loss:", loss)
     print("Extended feature test passed!")
-
-
-if __name__ == "__main__":
-    main()
