@@ -3,12 +3,13 @@ from torch import nn
 
 
 class AfterstateNetwork(nn.Module):
-
-    def __init__(self):
+    def __init__(self, input_dim: int = 4):
         super().__init__()
 
+        self.input_dim = input_dim
+
         self.network = nn.Sequential(
-            nn.Linear(4, 64),
+            nn.Linear(input_dim, 64),
             nn.ReLU(),
             nn.Linear(64, 64),
             nn.ReLU(),

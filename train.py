@@ -54,6 +54,11 @@ def main():
         choices=["lines", "score"],
         default="lines"
     )
+
+    parser.add_argument(
+        "--shaping",
+        action="store_true"
+    )
     
     parser.add_argument("--episodes", type=int, default=200)
     parser.add_argument("--eval-interval", type=int, default=10)
@@ -71,10 +76,16 @@ def main():
     print("Experiment:", args.experiment)
     print("Configuration:", config)
     print("Reward mode:", args.reward)
+    print("Reward shaping:", args.shaping)
 
     evaluation_interval = args.eval_interval
 
-    prefix = f"v4_{args.experiment}_{args.reward}_{args.episodes}ep"
+    shaping_suffix = "_shaped" if args.shaping else ""
+
+    prefix = (
+        f"v4_{args.experiment}_{args.reward}"
+        f"{shaping_suffix}_{args.episodes}ep"
+    )
 
     best_checkpoint = Path(
         f"checkpoints/{prefix}_best.pth"
@@ -115,6 +126,8 @@ def main():
 
     total_steps = 0
     optimization_steps = 0
+
+    gamma = 0.99
     
     evaluation_agent = NeuralAgent(online_model, seed=789)
 
@@ -172,9 +185,10 @@ def main():
                 engine,
                 action,
                 candidates,
-                reward_mode=args.reward
+                reward_mode=args.reward,
+                shaping=args.shaping,
+                gamma=gamma
             )
-    
             replay_buffer.add(transition)
     
             total_steps += 1
@@ -184,12 +198,13 @@ def main():
                 batch = replay_buffer.sample(64)
 
                 loss = optimize_batch(
-                            batch,
-                            online_model,
-                            target_model,
-                            optimizer,
-                            **config
-                            )
+                    batch,
+                    online_model,
+                    target_model,
+                    optimizer,
+                    gamma=gamma,
+                    **config
+                )
 
                 losses.append(loss)
                 optimization_steps += 1

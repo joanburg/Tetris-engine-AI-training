@@ -4,15 +4,28 @@ import random
 
 from game.engine import TetrisEngine
 from models.networks import AfterstateNetwork
-from environment.features import extract_afterstate_features
-from environment.features import ActionCandidates, get_action_candidates
+from environment.features import extract_afterstate_features, FEATURE_COUNTS, ActionCandidates, get_action_candidates
 
 
 class NeuralAgent:
 
-    def __init__(self, model: AfterstateNetwork, seed: int | None = None):
-        self.model = model
-        self._rng = random.Random(seed)
+    def __init__(
+      self,
+       model: AfterstateNetwork,
+       seed: int | None = None,
+        feature_set: str = "basic"
+    ):
+       if feature_set not in FEATURE_COUNTS:
+           raise ValueError(f"Unknown feature set: {feature_set}")
+    
+       if model.input_dim != FEATURE_COUNTS[feature_set]:
+          raise ValueError(
+              "Model input dimension does not match feature set."
+          )
+    
+       self.model = model
+       self.feature_set = feature_set
+       self._rng = random.Random(seed)
 
     def choose_action(
         self,
@@ -23,6 +36,10 @@ class NeuralAgent:
 
         if not 0 <= epsilon <= 1:
             raise ValueError("Epsilon must be between 0 and 1.")
+
+        if candidates is not None:
+            if candidates.feature_set != self.feature_set:
+                raise ValueError("Incompatible candidate feature set.")
 
         if self._rng.random() < epsilon:
             actions = (
@@ -37,8 +54,11 @@ class NeuralAgent:
             return self._rng.choice(actions)
 
         if candidates is None:
-            candidates = get_action_candidates(engine)
-
+            candidates = get_action_candidates(
+                engine,
+                feature_set=self.feature_set
+            )
+            
         if not candidates.actions:
             raise ValueError("No valid actions available.")
 

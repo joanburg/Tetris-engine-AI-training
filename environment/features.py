@@ -5,10 +5,16 @@ from dataclasses import dataclass
 from game.engine import TetrisEngine
 
 
+FEATURE_COUNTS = {
+    "basic": 4,
+    "extended": 7,
+}
+
 @dataclass(frozen=True)
 class ActionCandidates:
     actions: tuple[tuple[int, int], ...]
     features: np.ndarray
+    feature_set: str = "basic"
 
 
 def get_column_heights(board: Board) -> np.ndarray:
@@ -53,28 +59,39 @@ def extract_afterstate_features(result: PlacementResult) -> np.ndarray:
         result.lines_cleared
     ], dtype=np.float32)
 
-def get_action_candidates(engine: TetrisEngine) -> ActionCandidates:
+def get_action_candidates(
+    engine: TetrisEngine,
+    feature_set: str = "basic"
+) -> ActionCandidates:
+
     afterstates = engine.get_afterstates()
 
-    if not afterstates:
-        return ActionCandidates(
-            actions=(),
-            features=np.empty((0, 4), dtype=np.float32),
-        )
-
     actions = tuple(afterstates.keys())
-    features = extract_batch_features(list(afterstates.values()))
+
+    features = extract_batch_features(
+        list(afterstates.values()),
+        feature_set=feature_set
+    )
 
     return ActionCandidates(
         actions=actions,
         features=features,
+        feature_set=feature_set
     )
 
 def extract_batch_features(
-    results: list[PlacementResult]
+    results: list[PlacementResult],
+    feature_set: str = "basic"
 ) -> np.ndarray:
+
+    if feature_set not in FEATURE_COUNTS:
+        raise ValueError(f"Unknown feature set: {feature_set}")
+
     if not results:
-        return np.empty((0, 4), dtype=np.float32)
+        return np.empty(
+            (0, FEATURE_COUNTS[feature_set]),
+            dtype=np.float32
+        )
 
     boards = np.stack([
         result.board._grid
@@ -95,9 +112,41 @@ def extract_batch_features(
 
     lines_cleared = np.array([result.lines_cleared for result in results])
 
+    if feature_set == "basic":
+        return np.column_stack((
+            aggregate_heights,
+            holes,
+            bumpiness,
+            lines_cleared
+        )).astype(np.float32)
+
+    # Extended features
+    max_height = np.max(heights, axis=1)
+
+    padded_heights = np.pad(
+        heights,
+        ((0, 0), (1, 1)),
+        constant_values=rows
+    )
+    left = padded_heights[:, :-2]
+    right = padded_heights[:, 2:]
+    well_depth = np.sum(
+        np.maximum(0, np.minimum(left, right) - heights),
+        axis=1
+    )
+
+    blocks_above = np.cumsum(occupied, axis=1)
+    hole_depth = np.sum(
+        np.where(~occupied, blocks_above, 0),
+        axis=(1, 2)
+    )
+
     return np.column_stack((
         aggregate_heights,
         holes,
         bumpiness,
-        lines_cleared
+        lines_cleared,
+        max_height,
+        well_depth,
+        hole_depth
     )).astype(np.float32)

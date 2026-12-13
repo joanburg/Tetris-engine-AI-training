@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 import numpy as np
 
-from environment.rewards import calculate_reward
+from environment.rewards import calculate_reward, calculate_shaped_reward, board_potential
 from game.engine import TetrisEngine
 from environment.features import extract_afterstate_features
 from training.replay_buffer import Transition
@@ -25,13 +25,20 @@ def calculate_target(transition: Transition, target_model: AfterstateNetwork, ga
 def collect_transition(
     engine: TetrisEngine,
     action: tuple[int, int],
-    reward_mode: str = "lines"
+    reward_mode: str = "lines",
+    shaping: bool = False,
+    gamma: float = 0.99
 ) -> Transition:
 
     result = engine.simulate_action(*action)
     features = extract_afterstate_features(result)
 
     score_before = engine.score
+    potential_before = (
+        board_potential(engine.board)
+        if shaping else 0.0
+    )
+
     lines_cleared = engine.step(*action)
     score_gained = engine.score - score_before
 
@@ -40,6 +47,19 @@ def collect_transition(
     )
 
     terminated = engine.game_over
+
+    if shaping:
+        potential_after = (
+            0.0 if terminated
+            else board_potential(engine.board)
+        )
+
+        reward = calculate_shaped_reward(
+            reward,
+            potential_before,
+            potential_after,
+            gamma
+        )
 
     if terminated:
         next_features = np.empty((0, 4), dtype=np.float32)
@@ -117,19 +137,38 @@ def collect_transition_cached(
     engine: TetrisEngine,
     action: tuple[int, int],
     candidates: ActionCandidates,
-    reward_mode: str = "lines"
+    reward_mode: str = "lines",
+    shaping: bool = False,
+    gamma: float = 0.99
 ) -> tuple[Transition, ActionCandidates]:
     action_idx = candidates.actions.index(action)
     features = candidates.features[action_idx].copy()
     
     score_before = engine.score
+    potential_before = (
+        board_potential(engine.board)
+        if shaping else 0.0
+    )
     lines_cleared = engine.step(*action)
     score_gained = engine.score - score_before
     reward = calculate_reward(lines_cleared,score_gained,reward_mode)
     
     terminated = engine.game_over
 
-    next_candidates = get_action_candidates(engine)
+    if shaping:
+        potential_after = (
+            0.0 if terminated
+            else board_potential(engine.board)
+        )
+    
+        reward = calculate_shaped_reward(
+            reward,
+            potential_before,
+            potential_after,
+            gamma
+        )
+
+    next_candidates = get_action_candidates(engine, feature_set=candidates.feature_set)
 
     transition = Transition(
         features=features,
