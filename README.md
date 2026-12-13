@@ -57,6 +57,10 @@ substantially weaker agents under the tested training configurations.
 Full results are available in the
 [benchmark log](experiments/logs/benchmarks/final_comparison.txt).
 
+## Gameplay demonstration
+
+![Huber agent playing Tetris](docs/media/gameplay.gif)
+
 ## Installation
 
 The project was developed and tested using Python 3.13 on Windows.
